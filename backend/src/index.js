@@ -23,7 +23,9 @@ const app = express();
 app.use(helmet());
 app.use(
   cors({
-    origin: [env.frontendUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin: process.env.VERCEL
+      ? true
+      : [env.frontendUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
     credentials: true,
   })
 );
@@ -74,6 +76,10 @@ app.post('/api/feedback', requireAuth, async (req, res, next) => {
 
 app.use(errorHandler);
 
-app.listen(env.port, () => {
-  console.log(`SafeRoute AI backend listening on http://localhost:${env.port} (${storageMode})`);
-});
+if (!process.env.VERCEL) {
+  app.listen(env.port, () => {
+    console.log(`SafeRoute AI backend listening on http://localhost:${env.port} (${storageMode})`);
+  });
+}
+
+export default app;

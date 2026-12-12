@@ -5,7 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_PATH = path.resolve(__dirname, '../../data/saferoute.db');
+const DB_PATH = process.env.VERCEL
+  ? '/tmp/saferoute.db'
+  : path.resolve(__dirname, '../../data/saferoute.db');
 
 import fs from 'node:fs';
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });

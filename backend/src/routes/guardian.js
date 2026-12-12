@@ -8,7 +8,9 @@ import { optionalAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ALERT_LOG_PATH = path.resolve(__dirname, '../../data/guardian_alerts.jsonl');
+const ALERT_LOG_PATH = process.env.VERCEL
+  ? '/tmp/guardian_alerts.jsonl'
+  : path.resolve(__dirname, '../../data/guardian_alerts.jsonl');
 
 const dispatchSchema = z.object({
   userName: z.string().trim().max(120).optional().default('SafeRoute Traveler'),
