@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { env, isSupabaseConfigured } from '../config/env.js';
 import { dbStore } from '../db/index.js';
+import { sqliteStore } from '../db/sqliteStore.js';
 import { supabaseAdmin } from '../db/supabaseStore.js';
 
 export async function optionalAuth(req, _res, next) {
@@ -28,7 +29,15 @@ export async function optionalAuth(req, _res, next) {
     }
 
     const payload = jwt.verify(token, env.jwtSecret);
-    const user = await dbStore.findUserById(payload.sub);
+    let user = await dbStore.findUserById(payload.sub);
+    if (!user && payload.sub) {
+      user = await sqliteStore.ensureShadowProfile({
+        id: payload.sub,
+        email: payload.email,
+        full_name: payload.full_name || '',
+        role: payload.role || 'user',
+      });
+    }
     req.user = user || null;
     return next();
   } catch {

@@ -143,8 +143,8 @@ function seedDefaults() {
   const now = new Date().toISOString();
 
   if (userCount === 0) {
-    const adminId = crypto.randomUUID();
-    const userId = crypto.randomUUID();
+    const adminId = '00000000-0000-4000-8000-000000000001';
+    const userId = '00000000-0000-4000-8000-000000000002';
     const adminHash = bcrypt.hashSync('Admin@1234', 10);
     const userHash = bcrypt.hashSync('Traveler@1234', 10);
 
@@ -158,12 +158,12 @@ function seedDefaults() {
     db.prepare(`
       INSERT INTO emergency_contacts (id, user_id, name, relationship, phone, email, is_primary, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(crypto.randomUUID(), userId, 'Meera Nair', 'Sister', '+91-9800000099', 'meera@example.com', 1, now, now);
+    `).run('00000000-0000-4000-8000-000000000101', userId, 'Meera Nair', 'Sister', '+91-9800000099', 'meera@example.com', 1, now, now);
 
     db.prepare(`
       INSERT INTO saved_locations (id, user_id, label, address, latitude, longitude, category, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(crypto.randomUUID(), userId, 'Connaught Place Metro', 'Connaught Place, New Delhi', 28.6315, 77.2167, 'Transit', now, now);
+    `).run('00000000-0000-4000-8000-000000000201', userId, 'Connaught Place Metro', 'Connaught Place, New Delhi', 28.6315, 77.2167, 'Transit', now, now);
   }
 
   const sampleCount = db.prepare('SELECT COUNT(*) as c FROM safety_reports WHERE is_sample = 1').get().c;
@@ -349,6 +349,17 @@ export const sqliteStore = {
   async findUserById(id) {
     const row = db.prepare('SELECT * FROM profiles WHERE id = ?').get(id);
     return sanitizeProfile(row);
+  },
+
+  async ensureShadowProfile({ id, email, full_name = '', role = 'user' }) {
+    const existing = await this.findUserById(id);
+    if (existing) return existing;
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT OR IGNORE INTO profiles (id, full_name, email, role, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(id, full_name || email, String(email || `${id}@local`).toLowerCase(), role, now, now);
+    return this.findUserById(id);
   },
 
   async createUser({ full_name, email, password, phone_number, role = 'user' }) {

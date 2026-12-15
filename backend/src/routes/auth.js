@@ -9,7 +9,11 @@ import { requireAuth } from '../middleware/auth.js';
 const router = express.Router();
 
 function signLocalToken(user) {
-  return jwt.sign({ sub: user.id, email: user.email, role: user.role }, env.jwtSecret, { expiresIn: '7d' });
+  return jwt.sign(
+    { sub: user.id, email: user.email, role: user.role, full_name: user.full_name || '' },
+    env.jwtSecret,
+    { expiresIn: '7d' }
+  );
 }
 
 router.get('/config', (_req, res) => {
